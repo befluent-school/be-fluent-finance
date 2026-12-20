@@ -51,6 +51,6 @@ ALTER VIEW public.v_security_audit SET (security_invoker = true);
 GRANT SELECT ON public.v_security_audit TO financeiro_app;
 
 -- 3. Índice para limpeza de auth_attempts
-CREATE INDEX IF NOT EXISTS idx_auth_attempts_created ON public.auth_attempts (created_at);
+CREATE INDEX IF NOT EXISTS idx_auth_attempts_created ON iam.auth_attempts (created_at);
 
 COMMIT;
