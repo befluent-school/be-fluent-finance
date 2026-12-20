@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth/session";
 import { Sidebar } from "@/components/sidebar";
 import { TopbarClient } from "@/components/topbar-client";
+import { Providers } from "@/components/providers";
 import { withUser } from "@/lib/db";
 import { ensureRolloverToday } from "@/lib/queries/finance";
 import { ensureBankSyncRecent } from "@/lib/bank/sync";
@@ -24,13 +25,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar role={user.role} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopbarClient userName={user.fullName} />
-        <main className="relative z-10 flex-1 p-4 md:p-8">{children}</main>
+    <Providers>
+      <div className="flex min-h-screen flex-col md:flex-row">
+        <Sidebar role={user.role} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopbarClient userName={user.fullName} />
+          <main className="relative z-10 flex-1 p-4 md:p-8">{children}</main>
+        </div>
+        {(user.role === "owner" || user.role === "socio") && <AbelhaSafe />}
       </div>
-      {(user.role === "owner" || user.role === "socio") && <AbelhaSafe />}
-    </div>
+    </Providers>
   );
 }

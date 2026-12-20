@@ -18,6 +18,11 @@ import {
   Calculator,
   RefreshCw,
   GraduationCap,
+  FileBarChart,
+  Tags,
+  Shield,
+  Link2,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
@@ -34,15 +39,21 @@ const NAV_ITEMS: { href: string; label: string; icon: LucideIcon; roles?: Role[]
   { href: "/mensalidades", label: "Mensalidades", icon: Receipt },
   { href: "/contas", label: "A Pagar / A Receber", icon: ArrowLeftRight },
   { href: "/fluxo-de-caixa", label: "Fluxo de Caixa", icon: Wallet },
+  { href: "/dre", label: "DRE Gerencial", icon: FileBarChart, roles: ["owner", "socio"] },
   { href: "/impostos", label: "Impostos (Simples)", icon: Calculator, roles: ["owner", "socio"] },
   { href: "/relatorio-anual", label: "Relatório Anual", icon: CalendarRange },
   { href: "/banco/conexoes", label: "Conexões Bancárias", icon: Landmark, roles: ["owner", "socio"] },
-  { href: "/banco/conciliacao", label: "Importar Extrato", icon: Landmark, roles: ["owner", "socio"] },
+  { href: "/banco/conciliacao", label: "Importar / Conciliar", icon: Landmark, roles: ["owner", "socio"] },
+  { href: "/banco/open-finance", label: "Open Finance", icon: Shield, roles: ["owner", "socio"] },
   { href: "/crm", label: "CRM", icon: Contact },
   { href: "/planos", label: "Planos", icon: Package },
   { href: "/metas", label: "Metas", icon: Target },
   { href: "/tarefas", label: "Tarefas", icon: CalendarCheck },
+  { href: "/categorizar", label: "Categorizar", icon: Tags, roles: ["owner", "socio"] },
+  { href: "/integracao", label: "Integrações", icon: Link2, roles: ["owner", "socio"] },
   { href: "/automacao", label: "Automação", icon: RefreshCw, roles: ["owner", "socio"] },
+  { href: "/usuarios", label: "Usuários", icon: Users, roles: ["owner"] },
+  { href: "/seguranca", label: "Auditoria", icon: ShieldCheck, roles: ["owner"] },
 ];
 
 function NavLinks({
@@ -64,7 +75,7 @@ function NavLinks({
             href={href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
+            className={`group relative flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
               active
                 ? "bg-gradient-to-r from-amber-500/20 to-amber-500/5 text-amber-300 ring-1 ring-inset ring-amber-500/20"
                 : "text-ink-300 hover:bg-white/[0.05] hover:text-ink-50"
@@ -118,7 +129,7 @@ export function Sidebar({ role }: { role: Role }) {
         <button
           onClick={() => setMobileOpen(true)}
           aria-label="Abrir menu"
-          className="rounded-md p-2 text-ink-100 hover:bg-white/5"
+          className="flex size-11 items-center justify-center rounded-md text-ink-100 hover:bg-white/5"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -132,7 +143,7 @@ export function Sidebar({ role }: { role: Role }) {
           <aside className="relative flex h-full w-64 flex-col border-r border-ink-700 bg-ink-900">
             <div className="flex h-16 items-center justify-between border-b border-ink-700 px-5">
               <Logo />
-              <button onClick={() => setMobileOpen(false)} aria-label="Fechar menu" className="p-1 text-ink-100">
+              <button onClick={() => setMobileOpen(false)} aria-label="Fechar menu" className="flex size-11 items-center justify-center text-ink-100">
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                   <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>

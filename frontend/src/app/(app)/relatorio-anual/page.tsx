@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { todayBR } from "@/lib/dates";
 import Link from "next/link";
 import { and, eq, gte, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
@@ -133,6 +134,7 @@ export default async function RelatorioAnualPage({
           <VariationBadge
             value={variation(totalSaida, previousTotalSaida)}
             suffix="vs. ano anterior"
+            inverse
           />
         </div>
         <div className="rounded-md border border-ink-700 bg-ink-800/40 p-4">
@@ -161,25 +163,33 @@ export default async function RelatorioAnualPage({
               <th className="px-4 py-3 font-medium">Entradas</th>
               <th className="px-4 py-3 font-medium">Saídas</th>
               <th className="px-4 py-3 font-medium">Saldo do mês</th>
+              <th className="px-4 py-3 font-medium">Acumulado</th>
               <th className="px-4 py-3 font-medium">Mensalidades pagas</th>
             </tr>
           </thead>
           <tbody>
-            {months.map((m, i) => (
-              <tr key={m.month} className="border-b border-ink-700/70 last:border-0 hover:bg-white/[0.03]">
-                <td className="px-4 py-3 text-ink-50">{MONTH_LABELS[i]}</td>
-                <td className="font-tabular px-4 py-3 text-status-paid">
-                  {formatCurrencyBRL(m.entrada)}
-                </td>
-                <td className="font-tabular px-4 py-3 text-status-overdue">
-                  {formatCurrencyBRL(m.saida)}
-                </td>
-                <td className="font-tabular px-4 py-3 text-ink-50">
-                  {formatCurrencyBRL(m.entrada - m.saida)}
-                </td>
-                <td className="font-tabular px-4 py-3">{paidInvoicesByMonth.get(m.month) ?? 0}</td>
-              </tr>
-            ))}
+            {months.reduce<{ rows: ReactNode[]; acc: number }>((state, m, i) => {
+              state.acc += m.entrada - m.saida;
+              state.rows.push(
+                <tr key={m.month} className="border-b border-ink-700/70 last:border-0 hover:bg-white/[0.03]">
+                  <td className="px-4 py-3 text-ink-50">{MONTH_LABELS[i]}</td>
+                  <td className="font-tabular px-4 py-3 text-status-paid">
+                    {formatCurrencyBRL(m.entrada)}
+                  </td>
+                  <td className="font-tabular px-4 py-3 text-status-overdue">
+                    {formatCurrencyBRL(m.saida)}
+                  </td>
+                  <td className="font-tabular px-4 py-3 text-ink-50">
+                    {formatCurrencyBRL(m.entrada - m.saida)}
+                  </td>
+                  <td className={`font-tabular px-4 py-3 ${state.acc >= 0 ? "text-status-paid" : "text-status-overdue"}`}>
+                    {formatCurrencyBRL(state.acc)}
+                  </td>
+                  <td className="font-tabular px-4 py-3">{paidInvoicesByMonth.get(m.month) ?? 0}</td>
+                </tr>
+              );
+              return state;
+            }, { rows: [], acc: 0 }).rows}
           </tbody>
           <tfoot>
             <tr className="border-t border-ink-700 bg-white/[0.03] font-semibold text-ink-50">
@@ -191,6 +201,9 @@ export default async function RelatorioAnualPage({
                 {formatCurrencyBRL(totalSaida)}
               </td>
               <td className="font-tabular px-4 py-3">{formatCurrencyBRL(totalEntrada - totalSaida)}</td>
+              <td className={`font-tabular px-4 py-3 ${totalEntrada - totalSaida >= 0 ? "text-status-paid" : "text-status-overdue"}`}>
+                {formatCurrencyBRL(totalEntrada - totalSaida)}
+              </td>
               <td className="font-tabular px-4 py-3">
                 {Array.from(paidInvoicesByMonth.values()).reduce((sum, n) => sum + n, 0)}
               </td>

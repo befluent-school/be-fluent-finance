@@ -9,6 +9,8 @@ import { parseIsoDate } from "@/lib/validation";
 import { formatCurrencyBRL } from "@shared/finance";
 import { ImportStatementDialog } from "./import-statement-dialog";
 import { BancoTabs } from "./banco-tabs";
+import { ConciliationTab } from "./conciliation-tab";
+import { listConciliationMatches, listProvidersForConciliation } from "@/app/actions/conciliation";
 
 type ExtratoRow = {
   id: string;
@@ -211,5 +213,18 @@ export default async function ConciliacaoPage({
     </div>
   );
 
-  return <BancoTabs importTab={importTab} extratoTab={extratoTab} />;
+  let conciliacaoTab = null;
+  try {
+    const [matches, providers] = await Promise.all([
+      listConciliationMatches("all"),
+      listProvidersForConciliation(),
+    ]);
+    conciliacaoTab = (
+      <ConciliationTab initialMatches={matches} providers={providers} />
+    );
+  } catch {
+    // Conciliation tables may not exist yet (migration not run)
+  }
+
+  return <BancoTabs importTab={importTab} extratoTab={extratoTab} conciliacaoTab={conciliacaoTab} />;
 }

@@ -20,8 +20,46 @@ export function estimateMonthlyTeacherCost(
   return teacher.payment_reference_value * hoursPerMonth;
 }
 
+const brlFmt = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const pctFmt = new Intl.NumberFormat("pt-BR", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+const dateFmt = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+const monthYearFmt = new Intl.DateTimeFormat("pt-BR", {
+  month: "long",
+  year: "numeric",
+});
+
 export function formatCurrencyBRL(value: number) {
-  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  return brlFmt.format(value);
+}
+
+export function formatPercent(ratio: number) {
+  return pctFmt.format(ratio);
+}
+
+export function formatDateBR(date: Date | string) {
+  return dateFmt.format(typeof date === "string" ? new Date(date) : date);
+}
+
+export function formatMonthYear(date: Date | string) {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const s = monthYearFmt.format(d);
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /**

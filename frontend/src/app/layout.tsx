@@ -17,6 +17,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: "Be Fluent | Gestão Financeira",
   description: "Plataforma de gestão financeira e administrativa da Be Fluent.",
+  robots: { index: false, follow: false },
 };
 
 export default async function RootLayout({

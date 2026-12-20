@@ -1,3 +1,5 @@
+import { Logo } from "@/components/logo";
+
 /** Moldura das telas públicas de autenticação (login, recuperação de senha, 2FA). */
 export function AuthShell({
   title,
@@ -18,8 +20,10 @@ export function AuthShell({
       <div
         className={`card-premium animate-rise relative w-full ${wide ? "max-w-md" : "max-w-sm"} rounded-lg p-8 shadow-[var(--shadow-elevated)]`}
       >
+        <div className="mb-6 flex justify-center">
+          <Logo className="scale-125" />
+        </div>
         <div className="mb-1 h-1 w-10 rounded-full bg-gradient-to-r from-amber-600 to-amber-400" />
-        <h1 className="font-display gradient-text text-3xl font-bold">{title}</h1>
         <p className="mt-1 text-sm text-ink-300">{subtitle}</p>
         {children}
       </div>

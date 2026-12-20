@@ -243,7 +243,7 @@ export default async function FluxoDeCaixaPage({
   }));
 
   const categoryTotals = new Map<string, number>();
-  for (const t of periodTransactions) {
+  for (const t of nonTransferTransactions) {
     if (t.type !== "saida") continue;
     const name = t.cost_categories?.name ?? "Sem categoria";
     categoryTotals.set(name, (categoryTotals.get(name) ?? 0) + t.amount);
@@ -315,7 +315,7 @@ export default async function FluxoDeCaixaPage({
           <p className="font-display font-tabular text-xl font-bold text-status-overdue">
             {formatCurrencyBRL(totals.saida)}
           </p>
-          <VariationBadge value={variation(totals.saida, previousTotals.saida)} />
+          <VariationBadge value={variation(totals.saida, previousTotals.saida)} inverse />
         </div>
         <div className="rounded-md border border-ink-700 bg-ink-800/40 p-4">
           <p className="text-sm text-ink-300">Saldo acumulado</p>

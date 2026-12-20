@@ -15,12 +15,14 @@ import {
   getTicketByPlan,
 } from "@/lib/queries/kpis";
 import { getPayablesOpen, getReceivablesOpen, getSimplesApuracao } from "@/lib/queries/finance";
+import { getDreForMonth } from "@/lib/queries/dre";
 import { parseYearMonth } from "@/lib/validation";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { getBankDivergences } from "@/lib/queries/bank-check";
 import { LtvCacHealth } from "@/components/ui/ltv-cac-health";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { AiInsightsCard } from "@/components/ui/ai-insights-card";
+import { ResponsiveTable } from "@/components/ui/responsive-table";
 
 // Repasses entre as próprias contas da Be Fluent não são receita/despesa
 // real — mesmo critério já usado no Fluxo de Caixa para não inflar totais.
@@ -70,6 +72,7 @@ export default async function DashboardPage({
     payOpen,
     dasApuracao,
     divergencias,
+    dreMes,
   } = await withUser(user.id, async (tx) => {
     const [
       mrr,
@@ -87,6 +90,7 @@ export default async function DashboardPage({
       payOpen,
       dasApuracao,
       divergencias,
+      dreMes,
     ] = await sequential([
       () => getMrr(tx),
       () => getTicketByPlan(tx),
@@ -142,6 +146,8 @@ export default async function DashboardPage({
       () => getSimplesApuracao(tx, `${addMonths(currentMonth, -1)}-01`),
       // Conferência automática: saldo que o banco informa × saldo calculado.
       () => getBankDivergences(tx),
+      // DRE do mês para o lucro líquido real.
+      () => getDreForMonth(tx, referenceMonth),
     ]);
     return {
       mrr,
@@ -159,6 +165,7 @@ export default async function DashboardPage({
       payOpen,
       dasApuracao,
       divergencias,
+      dreMes,
     };
   });
 
@@ -361,12 +368,18 @@ export default async function DashboardPage({
           explanation="MRR dividido pelo número de alunos ativos — quanto cada aluno paga, em média, por mês."
         />
         {canViewNetProfit && (
-          <KpiCard
-            label="Lucro líquido (mês)"
-            value={formatCurrencyBRL(mrr - (cacData?.marketing_spend ?? 0))}
-            hint="MRR menos custos de marketing do mês"
-            explanation="Estimativa contratual: MRR menos o gasto de marketing lançado no fluxo de caixa este mês. Não subtrai outros custos (professores, taxas, etc) — para o resultado real, consulte o Fluxo de Caixa."
-          />
+          <Link href="/dre" className="block">
+            <KpiCard
+              label="Resultado líquido (mês)"
+              value={dreMes ? formatCurrencyBRL(dreMes.resultado_liquido) : "—"}
+              hint={dreMes && dreMes.receita_bruta > 0
+                ? `Margem ${((dreMes.resultado_liquido / dreMes.receita_bruta) * 100).toFixed(1)}% · clique para ver DRE`
+                : "Sem dados de caixa no mês · clique para ver DRE"
+              }
+              explanation="Resultado real: receita bruta menos todas as deduções, custos diretos, despesas operacionais e impostos, calculado a partir do fluxo de caixa categorizado."
+              tone={dreMes ? (dreMes.resultado_liquido >= 0 ? "positive" : "negative") : undefined}
+            />
+          </Link>
         )}
       </div>
 
@@ -429,7 +442,7 @@ export default async function DashboardPage({
       )}
 
       <h2 className="mt-8 text-lg font-semibold text-ink-50">Ticket médio e LTV por plano</h2>
-      <div className="mt-3 card-premium overflow-x-auto rounded-md">
+      <ResponsiveTable>
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-ink-700 bg-white/[0.03] text-left text-xs text-ink-300">
@@ -471,7 +484,7 @@ export default async function DashboardPage({
             </tfoot>
           )}
         </table>
-      </div>
+      </ResponsiveTable>
 
       <h2 className="mt-8 text-lg font-semibold text-ink-50">Insights</h2>
       <div className="mt-3">

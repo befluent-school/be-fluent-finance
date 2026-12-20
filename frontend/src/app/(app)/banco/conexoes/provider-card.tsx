@@ -11,6 +11,7 @@ import {
   type ProviderFormState,
 } from "@/app/actions/bank-providers";
 import { todayBR } from "@/lib/dates";
+import { formatCurrencyBRL } from "@shared/finance";
 
 const inputClass =
   "mt-1 w-full rounded-md border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-ink-50 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500";
@@ -36,6 +37,15 @@ export type ProviderCardData = {
     client_secret: boolean;
     certificate: boolean;
     private_key: boolean;
+  };
+  health?: {
+    bankBalance: number | null;
+    calculatedBalance: number;
+    txnCount: number;
+    uncategorizedCount: number;
+    lastTxnDate: string | null;
+    hoursSinceSync: number | null;
+    consentStatus: string | null;
   };
 };
 
@@ -82,6 +92,32 @@ export function ProviderCard({ data }: { data: ProviderCardData }) {
           {data.active ? "Ativa" : "Inativa"}
         </button>
       </div>
+
+      {data.health && data.active && (
+        <div className="mt-3 grid grid-cols-3 gap-2 rounded-md bg-ink-800/40 px-3 py-2">
+          <div>
+            <p className="text-[10px] text-ink-500">Saldo banco</p>
+            <p className="text-xs font-semibold text-ink-100">
+              {data.health.bankBalance != null ? formatCurrencyBRL(data.health.bankBalance) : "—"}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] text-ink-500">Transações</p>
+            <p className="text-xs font-semibold text-ink-100">
+              {data.health.txnCount}
+              {data.health.uncategorizedCount > 0 && (
+                <span className="ml-1 text-amber-400">({data.health.uncategorizedCount} s/ cat.)</span>
+              )}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] text-ink-500">Saldo calculado</p>
+            <p className="text-xs font-semibold text-ink-100">
+              {formatCurrencyBRL(data.health.calculatedBalance)}
+            </p>
+          </div>
+        </div>
+      )}
 
       {!data.configured && (
         <p className="mt-3 rounded-md border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-xs text-amber-200">
@@ -207,6 +243,87 @@ export function ProviderCard({ data }: { data: ProviderCardData }) {
                 <Field label="Caminho do extrato">
                   <input name="extrato_path" className={inputClass} defaultValue={cfg(data, "extrato_path", "/banking/v2/extrato")} />
                 </Field>
+              </div>
+            </>
+          )}
+
+          {data.provider === "generic_api" && (
+            <>
+              <Field label={`API Key${data.hasCreds.api_key ? " (já configurada)" : ""}`}>
+                <input name="api_key" type="password" autoComplete="off" className={inputClass} placeholder={data.hasCreds.api_key ? "•••• (manter)" : "cole a API key"} />
+              </Field>
+              <Field label="Base URL da API">
+                <input name="base_url" required className={inputClass} defaultValue={cfg(data, "base_url")} placeholder="https://api.meubanco.com.br" />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Header de autenticação">
+                  <input name="auth_header" className={inputClass} defaultValue={cfg(data, "auth_header", "Authorization")} />
+                </Field>
+                <Field label="Prefixo do valor">
+                  <input name="auth_prefix" className={inputClass} defaultValue={cfg(data, "auth_prefix", "Bearer ")} />
+                </Field>
+              </div>
+              <Field label="Headers extras (JSON)">
+                <textarea name="custom_headers" rows={2} className={taClass} placeholder='{"X-Custom": "valor"}' defaultValue={data.config.custom_headers ? String(data.config.custom_headers) : ""} />
+              </Field>
+
+              <div className="rounded-md border border-ink-700/60 bg-ink-800/30 p-3">
+                <p className="mb-2 text-xs font-medium text-ink-200">Mapeamento da API</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Caminho transações">
+                    <input name="transactions_path" className={inputClass} defaultValue={cfg(data, "transactions_path", "/transactions")} />
+                  </Field>
+                  <Field label="Caminho saldo">
+                    <input name="balance_path" className={inputClass} defaultValue={cfg(data, "balance_path", "/balance")} />
+                  </Field>
+                  <Field label="Param data início">
+                    <input name="date_param_from" className={inputClass} defaultValue={cfg(data, "date_param_from", "from")} />
+                  </Field>
+                  <Field label="Param data fim">
+                    <input name="date_param_to" className={inputClass} defaultValue={cfg(data, "date_param_to", "to")} />
+                  </Field>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-3">
+                  <Field label="Formato de data">
+                    <select name="date_format" className={inputClass} defaultValue={cfg(data, "date_format", "iso")}>
+                      <option value="iso">ISO (YYYY-MM-DD)</option>
+                      <option value="dmy">BR (DD/MM/YYYY)</option>
+                    </select>
+                  </Field>
+                  <Field label="Caminho até array no JSON">
+                    <input name="txn_array_path" className={inputClass} defaultValue={cfg(data, "txn_array_path", "")} placeholder="ex: data.transactions" />
+                  </Field>
+                </div>
+              </div>
+
+              <div className="rounded-md border border-ink-700/60 bg-ink-800/30 p-3">
+                <p className="mb-2 text-xs font-medium text-ink-200">Campos da transação</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Campo data">
+                    <input name="txn_date_field" className={inputClass} defaultValue={cfg(data, "txn_date_field", "date")} />
+                  </Field>
+                  <Field label="Campo descrição">
+                    <input name="txn_desc_field" className={inputClass} defaultValue={cfg(data, "txn_desc_field", "description")} />
+                  </Field>
+                  <Field label="Campo valor">
+                    <input name="txn_amount_field" className={inputClass} defaultValue={cfg(data, "txn_amount_field", "amount")} />
+                  </Field>
+                  <Field label="Campo tipo">
+                    <input name="txn_type_field" className={inputClass} defaultValue={cfg(data, "txn_type_field", "type")} />
+                  </Field>
+                  <Field label="Valor = entrada">
+                    <input name="txn_type_in" className={inputClass} defaultValue={cfg(data, "txn_type_in", "credit")} />
+                  </Field>
+                  <Field label="Valor = saída">
+                    <input name="txn_type_out" className={inputClass} defaultValue={cfg(data, "txn_type_out", "debit")} />
+                  </Field>
+                  <Field label="Campo ID externo">
+                    <input name="txn_id_field" className={inputClass} defaultValue={cfg(data, "txn_id_field", "id")} />
+                  </Field>
+                  <Field label="Campo saldo">
+                    <input name="balance_field" className={inputClass} defaultValue={cfg(data, "balance_field", "balance")} />
+                  </Field>
+                </div>
               </div>
             </>
           )}

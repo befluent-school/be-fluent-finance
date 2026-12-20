@@ -111,6 +111,18 @@ export const rolePermissions = pgTable(
   (t) => [primaryKey({ columns: [t.role, t.permissionId] })]
 );
 
+export const userPermissions = pgTable(
+  "user_permissions",
+  {
+    userId: uuid("user_id").notNull(),
+    permissionId: uuid("permission_id").notNull(),
+    granted: boolean("granted").notNull().default(true),
+    grantedBy: uuid("granted_by"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.permissionId] })]
+);
+
 export const auditLog = pgTable("audit_log", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id"),
@@ -120,6 +132,17 @@ export const auditLog = pgTable("audit_log", {
   oldData: jsonb("old_data"),
   newData: jsonb("new_data"),
   createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const monthlyClosings = pgTable("monthly_closings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  referenceMonth: day("reference_month").notNull(),
+  closedBy: uuid("closed_by").notNull(),
+  closedAt: ts("closed_at").notNull().defaultNow(),
+  notes: text("notes"),
+  revenueSnapshot: money("revenue_snapshot"),
+  expensesSnapshot: money("expenses_snapshot"),
+  netResultSnapshot: money("net_result_snapshot"),
 });
 
 export const plans = pgTable("plans", {
@@ -221,6 +244,9 @@ export const costCategories = pgTable("cost_categories", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   type: text("type").notNull().$type<"fixed" | "variable">(),
+  accountGroup: text("account_group"),
+  parentId: uuid("parent_id"),
+  sortOrder: integer("sort_order").notNull().default(0),
   active: boolean("active").notNull().default(true),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
@@ -374,8 +400,76 @@ export const bankProviders = pgTable("bank_providers", {
   openingBalanceDate: day("opening_balance_date"),
   bankBalance: numeric("bank_balance", { precision: 12, scale: 2, mode: "number" }),
   bankBalanceAt: ts("bank_balance_at"),
+  conciliatedThrough: day("conciliated_through"),
+  conciliationGap: numeric("conciliation_gap", { precision: 12, scale: 2, mode: "number" }),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const openFinanceConsents = pgTable("open_finance_consents", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bankProviderId: uuid("bank_provider_id").notNull(),
+  aggregator: text("aggregator").notNull().default("direct_api"),
+  status: text("status").notNull().default("pending").$type<"pending" | "active" | "expired" | "revoked" | "error">(),
+  externalConsentId: text("external_consent_id"),
+  scopes: text("scopes").array().notNull().default([]),
+  consentedAt: ts("consented_at"),
+  expiresAt: ts("expires_at"),
+  revokedAt: ts("revoked_at"),
+  lastError: text("last_error"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const conciliationMatches = pgTable("conciliation_matches", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sourceTxnId: uuid("source_txn_id").notNull(),
+  targetTxnId: uuid("target_txn_id").notNull(),
+  score: integer("score").notNull(),
+  factors: jsonb("factors").notNull().default({}),
+  status: text("status").notNull().default("suggested").$type<"suggested" | "confirmed" | "rejected" | "auto">(),
+  confirmedBy: uuid("confirmed_by"),
+  confirmedAt: ts("confirmed_at"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const integrationWebhooks = pgTable("integration_webhooks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  source: text("source").notNull().$type<"beely" | "app" | "asaas" | "manual">(),
+  eventType: text("event_type").notNull(),
+  payload: jsonb("payload").notNull().default({}),
+  idempotencyKey: text("idempotency_key").unique(),
+  signature: text("signature"),
+  status: text("status").notNull().default("pending").$type<"pending" | "processing" | "done" | "error" | "skipped">(),
+  error: text("error"),
+  attempts: integer("attempts").notNull().default(0),
+  receivedAt: ts("received_at").notNull().defaultNow(),
+  processedAt: ts("processed_at"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const identityMappings = pgTable("identity_mappings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  canonicalEmail: text("canonical_email").notNull().unique(),
+  financeiroStudentId: uuid("financeiro_student_id"),
+  beelyContactId: text("beely_contact_id"),
+  beelyDealId: text("beely_deal_id"),
+  appUserId: text("app_user_id"),
+  status: text("status").notNull().default("active").$type<"active" | "conflict" | "merged" | "archived">(),
+  divergenceNotes: text("divergence_notes"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const integrationSyncLog = pgTable("integration_sync_log", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  source: text("source").notNull().$type<"beely" | "app">(),
+  direction: text("direction").notNull().$type<"inbound" | "outbound">(),
+  entityType: text("entity_type").notNull(),
+  entityId: text("entity_id"),
+  action: text("action").notNull().$type<"create" | "update" | "skip" | "error">(),
+  details: jsonb("details").default({}),
+  createdAt: ts("created_at").notNull().defaultNow(),
 });
 
 export const jobRuns = pgTable("job_runs", {

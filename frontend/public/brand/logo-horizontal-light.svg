@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 80" fill="none">
+  <defs>
+    <linearGradient id="bf-hl" x1="4" y1="4" x2="68" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d68a12"/>
+      <stop offset="50%" stop-color="#b06f0f"/>
+      <stop offset="100%" stop-color="#6b430c"/>
+    </linearGradient>
+  </defs>
+  <path d="
+    M 6 6 L 6 74 L 12 74 L 12 42
+    L 28 42 C 36 42 42 48 42 56 C 42 64 36 70 28 70
+    L 12 70 L 12 74 L 29 74 C 39 74 47 66 47 56
+    C 47 49 43 44 36 42 C 41 40 45 35 45 28
+    C 45 19 38 12 28 12 L 12 12 L 12 6 Z
+    M 12 12 L 28 12 C 35 12 40 17 40 26 C 40 35 35 38 28 38 L 12 38 Z
+  " fill="url(#bf-hl)" fill-rule="evenodd"/>
+  <path d="
+    M 15 15 L 26 15 C 32 15 36 19 36 25 C 36 31 32 34 26 34 L 15 34 Z
+    M 15 46 L 27 46 C 33 46 38 50 38 55 C 38 60 33 66 27 66 L 15 66 Z
+  " fill="#f7f5f0"/>
+  <path d="M 42 6 L 50 6 L 50 74 L 42 74 Z" fill="url(#bf-hl)"/>
+  <path d="M 42 6 L 70 6 L 70 14 L 50 14 L 50 6 Z" fill="url(#bf-hl)"/>
+  <path d="M 42 36 L 64 36 L 64 44 L 50 44 L 50 36 Z" fill="url(#bf-hl)"/>
+  <text x="88" y="44" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-weight="700" font-size="30" fill="#171513" letter-spacing="-0.02em">Be Fluent</text>
+  <text x="88" y="64" font-family="'Manrope', system-ui, sans-serif" font-weight="600" font-size="12" fill="#5c554c" letter-spacing="0.24em">FINANCEIRO</text>
+</svg>

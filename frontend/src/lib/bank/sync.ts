@@ -6,6 +6,7 @@ import { bankProviders, cashTransactions, costCategories } from "@/lib/db/schema
 import { decryptCredentials } from "./credentials";
 import { asaasConnector } from "./asaas";
 import { interConnector } from "./inter";
+import { genericApiConnector } from "./generic-api";
 import type { BankConnector, NormalizedTxn } from "./types";
 
 /**
@@ -18,6 +19,7 @@ import type { BankConnector, NormalizedTxn } from "./types";
 const CONNECTORS: Record<string, BankConnector> = {
   asaas: asaasConnector,
   inter: interConnector,
+  generic_api: genericApiConnector,
 };
 
 export type SyncOutcome = {

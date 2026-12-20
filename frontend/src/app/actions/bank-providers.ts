@@ -12,13 +12,14 @@ import { Policies } from "@/lib/auth/policies";
 import { encryptCredentials, decryptCredentials } from "@/lib/bank/credentials";
 import { asaasConnector } from "@/lib/bank/asaas";
 import { interConnector } from "@/lib/bank/inter";
+import { genericApiConnector } from "@/lib/bank/generic-api";
 import { syncProvider, afterSync } from "@/lib/bank/sync";
 import type { BankConnector } from "@/lib/bank/types";
 
 // Conexões bancárias são dado sensível: owner/socio (mesmo RLS da tabela).
 const POLICY = Policies.manageFinance;
 
-const CONNECTORS: Record<string, BankConnector> = { asaas: asaasConnector, inter: interConnector };
+const CONNECTORS: Record<string, BankConnector> = { asaas: asaasConnector, inter: interConnector, generic_api: genericApiConnector };
 
 export type ProviderFormState =
   | { errors?: Record<string, string[]>; message?: string; success?: boolean }
@@ -107,6 +108,9 @@ export async function saveProviderCredentials(_state: ProviderFormState, formDat
         setIf("client_secret", "client_secret");
         setIf("certificate", "certificate");
         setIf("private_key", "private_key");
+      } else if (p.provider === "generic_api") {
+        setIf("api_key", "api_key");
+        setIf("custom_headers", "custom_headers");
       }
 
       // Config não-sensível editável.
@@ -127,6 +131,24 @@ export async function saveProviderCredentials(_state: ProviderFormState, formDat
         cfgStr("extrato_path", "extrato_path");
         cfgStr("scope", "scope");
         cfgStr("conta_corrente", "conta_corrente");
+      } else if (p.provider === "generic_api") {
+        cfgStr("base_url", "base_url");
+        cfgStr("transactions_path", "transactions_path");
+        cfgStr("balance_path", "balance_path");
+        cfgStr("date_param_from", "date_param_from");
+        cfgStr("date_param_to", "date_param_to");
+        cfgStr("date_format", "date_format");
+        cfgStr("txn_array_path", "txn_array_path");
+        cfgStr("txn_date_field", "txn_date_field");
+        cfgStr("txn_desc_field", "txn_desc_field");
+        cfgStr("txn_amount_field", "txn_amount_field");
+        cfgStr("txn_type_field", "txn_type_field");
+        cfgStr("txn_type_in", "txn_type_in");
+        cfgStr("txn_type_out", "txn_type_out");
+        cfgStr("txn_id_field", "txn_id_field");
+        cfgStr("balance_field", "balance_field");
+        cfgStr("auth_header", "auth_header");
+        cfgStr("auth_prefix", "auth_prefix");
       }
 
       const windowRaw = formData.get("syncWindowDays");

@@ -188,12 +188,11 @@ export const loadSession = cache(async (): Promise<SessionState> => {
       .from(profiles)
       .where(eq(profiles.id, found.userId));
     if (!p || !p.active) return null;
-    const perms = await tx
-      .select({ code: permissions.code })
-      .from(rolePermissions)
-      .innerJoin(permissions, eq(permissions.id, rolePermissions.permissionId))
-      .where(eq(rolePermissions.role, p.role));
-    return { ...p, permissions: perms.map((x) => x.code) };
+    const result = await tx.execute<{ perms: string[] }>(
+      sql`select public.effective_permissions(${found.userId}) as perms`
+    );
+    const rows = result as unknown as { perms: string[] }[];
+    return { ...p, permissions: rows[0]?.perms ?? [] };
   });
 
   // Profile desativado ou inexistente: sessão não dá acesso a nada.
