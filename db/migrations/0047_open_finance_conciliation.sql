@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS conciliation_matches (
   --         rejected (humano rejeitou), auto (match automático por dedupe)
   status          text NOT NULL DEFAULT 'suggested'
                   CHECK (status IN ('suggested', 'confirmed', 'rejected', 'auto')),
-  confirmed_by    uuid REFERENCES users(id),
+  confirmed_by    uuid REFERENCES iam.users(id),
   confirmed_at    timestamptz,
   created_at      timestamptz NOT NULL DEFAULT now(),
   UNIQUE (source_txn_id, target_txn_id)

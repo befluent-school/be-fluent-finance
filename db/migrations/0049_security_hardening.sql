@@ -14,7 +14,7 @@ SELECT
   al.created_at,
   al.details->>'ip' AS ip_address
 FROM app.audit_log al
-LEFT JOIN public.users u ON u.id = al.user_id
+LEFT JOIN iam.users u ON u.id = al.user_id
 WHERE al.action LIKE 'finance.%'
    OR al.action LIKE 'bank.%'
    OR al.action LIKE 'admin.%'
